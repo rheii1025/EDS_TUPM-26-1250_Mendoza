@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Methodology{% endblock %}
+{% block content %}
+<h2>About and Methodology</h2>
+
+<div class="card">
+    <h3>Dataset source</h3>
+    <table class="kv">
+        <tr><td>Dataset</td><td>{{ C.DATASET_SOURCE }}</td></tr>
+        <tr><td>File</td><td>{{ C.DATASET_FILENAME }} (monthly CSV)</td></tr>
+        <tr><td>Description</td><td>{{ C.DATASET_NOTE }}</td></tr>
+        <tr><td>URL</td><td>{{ C.DATASET_URL }}</td></tr>
+        <tr><td>Licence</td><td>{{ C.DATASET_LICENSE }}</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Processing steps</h3>
+    <ol>
+        <li><b>Load</b>: read the CSV and verify that a time column and a frequency column exist.</li>
+        <li><b>Standardize</b>: convert times to dates and frequency to numbers; count every conversion failure. Frequency is already in hertz.</li>
+        <li><b>Filter</b>: keep {{ C.FILTER_START }} to {{ C.FILTER_END }}, then keep only the two time-of-day windows (the comparison groups).</li>
+        <li><b>Clean</b>: remove missing values (not interpolated, because filling a measurement would invent data), remove duplicate timestamps,
+            and remove physically implausible readings outside {{ C.VALID_RANGE_HZ[0] }}-{{ C.VALID_RANGE_HZ[1] }} Hz. Statistical outliers are flagged, not removed.</li>
+        <li><b>Analyze</b>: descriptive statistics, skewness, IQR outlier flags, correlation and group comparison with NumPy.</li>
+        <li><b>Visualize</b>: three static graphs and two animations generated from the same analysis data.</li>
+        <li><b>Present</b>: shown only to signed-in users in the dashboard.</li>
+        <li><b>Export</b>: cleaned data, tables, graphs and animations are saved in the <code>data</code> and <code>outputs</code> folders.</li>
+    </ol>
+</div>
+
+<div class="cols">
+    <div class="card">
+        <h3>Application features</h3>
+        <ul>
+            <li>Animated Sign Up, Sign In and Sign Out pages with validated forms and CSRF protection.</li>
+            <li>Passwords stored as salted hashes; the secret key is kept outside the source code.</li>
+            <li>Protected dashboard, dataset view and output downloads; sessions expire after 30 minutes.</li>
+            <li>A Run Analysis button that regenerates every result from the dataset.</li>
+            <li>Readable messages for missing files, bad columns, conversion problems and empty subsets.</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3>Limitations</h3>
+        <ul>
+            <li>One calendar period and one power system: results describe this sample only.</li>
+            <li>One-second values within a window are strongly autocorrelated, so counts of seconds are not independent observations.</li>
+            <li>Association between variables is not proof of cause; a statistical outlier is not automatically a fault.</li>
+            <li>Peak and overnight windows are defined by clock time (GMT) and do not directly measure demand.</li>
+        </ul>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Relationship to Activity 10 and the research paper</h3>
+    <p>The Flask structure, user model, validated forms, Flask-Login authentication, base layout and flash messages continue from Laboratory Activity 10.
+    The same dataset subset, definitions and results shown here are reported in the accompanying IEEE paper.</p>
+    {% if summary %}<p class="note">Latest analysis: {{ summary.meta.dataset_file }}, generated {{ summary.meta.generated_at_utc }} UTC (filter {{ summary.meta.filter_id }}).</p>{% endif %}
+</div>
+{% endblock %}

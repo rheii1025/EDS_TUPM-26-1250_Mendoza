@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+    <span class="tag">Topic ID {{ C.TOPIC_ID }}</span>
+    <h2>{{ C.PROJECT_TITLE }}</h2>
+    <p>{{ C.PILLAR }} &middot; Concept 03: {{ C.TOPIC_NAME }}</p>
+    <div class="actions">
+        {% if current_user.is_authenticated %}
+            <a class="btn secondary" href="{{ url_for('dashboard') }}">Open research dashboard</a>
+        {% else %}
+            <a class="btn secondary" href="{{ url_for('login') }}">Sign In</a>
+            <a class="btn secondary" href="{{ url_for('register') }}">Sign Up</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="cols">
+    <div class="card">
+        <h3>Engineering problem</h3>
+        <p>A power grid must keep its frequency close to 50 Hz. Frequency moves away from nominal when generation and demand are out of balance,
+        so the size and speed of its short-term fluctuations (its volatility) describe how hard the system is working to stay balanced.
+        This project measures that volatility in real one-second system frequency data from Great Britain and compares an
+        evening peak-demand window with an overnight low-demand window.</p>
+    </div>
+    <div class="card">
+        <h3>Application purpose</h3>
+        <p>The application runs a reproducible Python pipeline (load, standardize, filter, clean, analyze, visualize, export) and presents
+        the statistics, three static graphs and two playable animations to signed-in users, together with plain-language interpretations.</p>
+        <p class="note">Research question: {{ C.RESEARCH_QUESTION }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Project details</h3>
+    <table class="kv">
+        <tr><td>Student</td><td>{{ C.STUDENT_NAME }} ({{ C.STUDENT_ID }}), {{ C.SECTION }}</td></tr>
+        <tr><td>Course</td><td>{{ C.COURSE }}</td></tr>
+        <tr><td>Dataset</td><td>{{ C.DATASET_SOURCE }}</td></tr>
+        <tr><td>Analysis status</td><td>{% if has_results %}Results available (sign in to view){% else %}No analysis has been run yet{% endif %}</td></tr>
+    </table>
+</div>
+{% endblock %}

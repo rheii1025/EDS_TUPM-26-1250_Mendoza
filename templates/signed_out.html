@@ -1,0 +1,14 @@
+{% extends 'auth_base.html' %}
+{% block title %}Signed Out{% endblock %}
+{% block content %}
+<div class="signout">
+    <svg class="check" viewBox="0 0 120 120" role="img" aria-label="Signed out">
+        <circle class="check-circle" cx="60" cy="60" r="52"/>
+        <path class="check-mark" d="M34 62 L53 80 L88 42"/>
+    </svg>
+    <h2 class="rise d2">You have been signed out</h2>
+    <p class="lead rise d3">Your session has ended. Protected pages, graphs and downloads now require signing in again.</p>
+    <svg class="flatline rise d4" viewBox="0 0 400 40" aria-hidden="true"><path d="M0 20 H400"/></svg>
+    <a class="btn pulse rise d5" href="{{ url_for('login') }}">Sign in again</a>
+</div>
+{% endblock %}

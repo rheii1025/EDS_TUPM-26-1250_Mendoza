@@ -1,0 +1,15 @@
+{% extends 'auth_base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<h2 class="rise d1">Create an account</h2>
+<p class="lead rise d2">Registered users can view the statistics, graphs and animations.</p>
+<form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="rise d3">{{ field(form.email, "student@tup.edu.ph") }}</div>
+    <div class="rise d4">{{ field(form.password, "At least 8 characters, letters and numbers") }}</div>
+    <div class="rise d5">{{ field(form.confirm, "Repeat the password") }}</div>
+    <div class="rise d6">{{ form.submit(class_="btn pulse") }}</div>
+</form>
+<p class="switch rise d7">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+{% endblock %}

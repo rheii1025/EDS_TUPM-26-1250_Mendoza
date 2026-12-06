@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Grid Frequency Analytics{% endblock %} | {{ C.TOPIC_ID }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <img src="{{ url_for('static', filename='images/TUP.png') }}" alt="TUP Logo">
+        <div class="brand-text">
+            <div class="badge-row">
+                <span class="topic-pill">{{ C.TOPIC_ID }}</span>
+                <span class="topic-sub">{{ C.TOPIC_NAME }}</span>
+            </div>
+            <h1>Engineering Data Analytics Web Application</h1>
+        </div>
+    </div>
+</header>
+
+<nav class="site-nav">
+    <div class="nav-inner">
+        <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' else '' }}">Home</a>
+        <a href="{{ url_for('about') }}" class="{{ 'active' if request.endpoint == 'about' else '' }}">Methodology</a>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Research Dashboard</a>
+            <a href="{{ url_for('dataset') }}" class="{{ 'active' if request.endpoint == 'dataset' else '' }}">Dataset &amp; Analysis</a>
+            <span class="spacer"></span>
+            <span class="who">
+                <span class="status-dot"></span>{{ current_user.display_name }}
+            </span>
+            <form method="POST" action="{{ url_for('logout') }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="link-btn">Sign Out</button>
+            </form>
+        {% else %}
+            <span class="spacer"></span>
+            <a href="{{ url_for('login') }}" class="{{ 'active' if request.endpoint == 'login' else '' }}">Sign In</a>
+            <a href="{{ url_for('register') }}" class="{{ 'active' if request.endpoint == 'register' else '' }}">Sign Up</a>
+        {% endif %}
+    </div>
+</nav>
+
+<main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, msg in messages %}
+            <div class="flash flash-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    &copy; 2026 <strong>{{ C.STUDENT_NAME }}</strong> ({{ C.STUDENT_ID }}) &middot; {{ C.SECTION }} &middot; Computer Programming 1 Final Project
+</footer>
+</body>
+</html>

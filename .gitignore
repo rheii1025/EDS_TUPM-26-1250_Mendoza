@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+instance/
+*.db
+.vscode/
+# Original dataset is large; see README "Getting the data". Remove this line to commit it (GitHub limit is 100 MB per file).
+data/raw/*.csv

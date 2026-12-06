@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import num %}
+{% block title %}Dataset and Analysis{% endblock %}
+{% block content %}
+<h2>Dataset &amp; Analysis View</h2>
+{% if not summary %}
+<div class="card"><p>No analysis has been run yet. Open the <a href="{{ url_for('dashboard') }}">Research Dashboard</a> and press <b>Run Analysis</b>.</p></div>
+{% else %}
+<div class="cols">
+    <div class="card">
+        <h3>Dataset</h3>
+        <table class="kv">
+            <tr><td>Source</td><td>{{ summary.meta.dataset_source }}</td></tr>
+            <tr><td>File</td><td>{{ summary.meta.dataset_file }} ({{ "{:,}".format(summary.meta.dataset_file_bytes) }} bytes)</td></tr>
+            <tr><td>Licence</td><td>{{ summary.meta.dataset_license }}</td></tr>
+            <tr><td>URL</td><td>{{ summary.meta.dataset_url }}</td></tr>
+            <tr><td>Columns used</td><td>time: <code>{{ summary.columns.time_column }}</code>, frequency: <code>{{ summary.columns.frequency_column }}</code> ({{ summary.columns.detection }})</td></tr>
+            <tr><td>Time format</td><td>{{ summary.conversion.time_format_used }}</td></tr>
+            <tr><td>Units</td><td>{{ summary.conversion.unit_note }}</td></tr>
+        </table>
+    </div>
+    <div class="card">
+        <h3>Approved unique filter and comparison groups</h3>
+        <table class="kv">
+            <tr><td>Date range</td><td>{{ summary.filter.start }} to {{ summary.filter.end }} ({{ summary.filter.n_days }} days)</td></tr>
+            {% for name, g in summary.filter.groups.items() %}
+            <tr><td>Group: {{ name }}</td><td>{{ g.label }} &middot; {{ "{:,}".format(summary.cleaning.per_group[name]) }} cleaned seconds</td></tr>
+            {% endfor %}
+            <tr><td>Order of conditions</td><td>{{ summary.filter.order }}</td></tr>
+            <tr><td>Filter ID</td><td><code>{{ summary.meta.filter_id }}</code></td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="cols">
+    <div class="card">
+        <h3>Cleaning summary (traceable row counts)</h3>
+        <table>
+            <tr><th>Stage</th><th class="num">Rows</th></tr>
+            {% for stage, rows in summary.row_flow %}
+            <tr><td>{{ stage }}</td><td class="num">{{ "{:,}".format(rows) }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="card">
+        <h3>Missing values, duplicates, conversions and exclusions</h3>
+        <table class="kv">
+            <tr><td>Timestamp conversion failures</td><td>{{ summary.conversion.timestamp_conversion_failures }}</td></tr>
+            <tr><td>Frequency conversion failures</td><td>{{ summary.conversion.frequency_conversion_failures }} (non-numeric text, treated as missing)</td></tr>
+            <tr><td>Blank / NaN frequency in file</td><td>{{ summary.conversion.frequency_blank_or_nan }}</td></tr>
+            <tr><td>Missing removed (in subset)</td><td>{{ summary.cleaning.missing_removed }}</td></tr>
+            <tr><td>Duplicate timestamps removed</td><td>{{ summary.cleaning.duplicates_removed }}</td></tr>
+            <tr><td>Invalid readings removed</td><td>{{ summary.cleaning.invalid_removed }} (outside {{ summary.cleaning.valid_range_hz[0] }}-{{ summary.cleaning.valid_range_hz[1] }} Hz)</td></tr>
+            <tr><td>Final analysed rows</td><td>{{ "{:,}".format(summary.cleaning.rows_out) }}</td></tr>
+        </table>
+        <p class="note">Missing values are removed rather than interpolated because filling a measured quantity would create observations that were never measured. The original file is never modified.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Cleaned-data preview (first {{ summary.preview|length }} rows)</h3>
+    <div class="table-wrap"><table>
+        <tr><th>timestamp (GMT)</th><th>group</th><th class="num">frequency (Hz)</th><th class="num">deviation (mHz)</th><th class="num">rate of change (mHz/s)</th></tr>
+        {% for r in summary.preview %}
+        <tr><td>{{ r.timestamp }}</td><td>{{ r.group }}</td><td class="num">{{ num(r.frequency_hz, "%.3f") }}</td><td class="num">{{ num(r.deviation_mhz, "%+.1f") }}</td><td class="num">{{ num(r.rocof_mhz_s, "%+.1f") }}</td></tr>
+        {% endfor %}
+    </table></div>
+    <p class="note"><a href="{{ url_for('serve_output', kind='cleaned', filename='cleaned_subset.csv', download=1) }}">Download the full cleaned subset (CSV)</a></p>
+</div>
+
+<div class="cols">
+    <div class="card">
+        <h3>Numerical results and conventions</h3>
+        <ul>
+            {% for k, v in summary.conventions.items() %}<li><b>{{ k }}</b>: {{ v }}</li>{% endfor %}
+        </ul>
+        <p class="note">The full statistics and interpretations are on the <a href="{{ url_for('dashboard') }}">Research Dashboard</a>.</p>
+    </div>
+    <div class="card">
+        <h3>Processing time and environment</h3>
+        <table class="kv">
+            {% for k, v in summary.timings.items() %}
+            <tr><td>{{ k }}</td><td>{% if v is number %}{{ "%.3f"|format(v) }} s{% else %}{{ v }}{% endif %}</td></tr>
+            {% endfor %}
+            <tr><td>Python / NumPy / pandas / Matplotlib</td><td>{{ summary.environment.python }} / {{ summary.environment.numpy }} / {{ summary.environment.pandas }} / {{ summary.environment.matplotlib }}</td></tr>
+        </table>
+        <p class="note">Measured on one machine for this dataset size; scalability to other sizes was not measured.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

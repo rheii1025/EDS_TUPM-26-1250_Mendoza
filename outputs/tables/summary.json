@@ -1,0 +1,441 @@
+{
+  "meta": {
+    "title": "Grid Frequency Volatility Analytics: Peak versus Overnight Demand in Great Britain",
+    "topic_id": "GRD-03",
+    "dataset_source": "System Frequency, National Energy System Operator (NESO), Great Britain",
+    "dataset_file": "fnew-2026-1.csv",
+    "dataset_url": "https://www.neso.energy/data-portal/system-frequency-data",
+    "dataset_license": "NESO Open Data Licence",
+    "dataset_file_bytes": 74693958,
+    "filter_id": "4383e125ce",
+    "generated_at_utc": "2026-12-06 12:41:33",
+    "research_question": "Does short-term grid frequency volatility differ between the evening peak-demand window and the overnight low-demand window, and how are mean frequency deviation and volatility related?"
+  },
+  "filter": {
+    "start": "2026-01-05",
+    "end": "2026-01-20",
+    "n_days": 16,
+    "groups": {
+      "Peak": {
+        "label": "Peak (16:00-20:00)",
+        "start_hour": 16,
+        "end_hour": 20
+      },
+      "Overnight": {
+        "label": "Overnight (01:00-05:00)",
+        "start_hour": 1,
+        "end_hour": 5
+      }
+    },
+    "order": "1) date range, 2) time-of-day windows (applied before cleaning), 3) missing / duplicate / invalid-range removal (cleaning)."
+  },
+  "columns": {
+    "time_column": "dtm",
+    "frequency_column": "f",
+    "detection": "by column name",
+    "columns_present": [
+      "dtm",
+      "f"
+    ]
+  },
+  "conversion": {
+    "rows_read": 2678400,
+    "time_format_used": "ISO 8601",
+    "timestamp_conversion_failures": 0,
+    "frequency_conversion_failures": 0,
+    "frequency_blank_or_nan": 0,
+    "unit_note": "Frequency is already in hertz (Hz); no unit conversion was needed."
+  },
+  "filter_counts": {
+    "after_date_range": 1382400,
+    "after_time_windows": 460800,
+    "per_group": {
+      "Peak": 230400,
+      "Overnight": 230400
+    }
+  },
+  "cleaning": {
+    "rows_in": 460800,
+    "missing_removed": 0,
+    "duplicates_removed": 0,
+    "invalid_removed": 0,
+    "valid_range_hz": [
+      45.0,
+      55.0
+    ],
+    "rows_out": 460800,
+    "per_group": {
+      "Peak": 230400,
+      "Overnight": 230400
+    }
+  },
+  "row_flow": [
+    [
+      "Rows read from file",
+      2678400
+    ],
+    [
+      "Valid timestamps",
+      2678400
+    ],
+    [
+      "After date filter (2026-01-05 to 2026-01-20)",
+      1382400
+    ],
+    [
+      "After time-window filter (both groups)",
+      460800
+    ],
+    [
+      "After removing missing values",
+      460800
+    ],
+    [
+      "After removing duplicate timestamps",
+      460800
+    ],
+    [
+      "Final analysed rows (after removing invalid readings)",
+      460800
+    ]
+  ],
+  "stats": {
+    "n_days": 16,
+    "overall": {
+      "deviation_mhz": {
+        "n": 460800,
+        "mean": -1.7366449652777742,
+        "median": -5.000000000002558,
+        "std": 79.61206269851908,
+        "variance": 6338.080527112933,
+        "min": -295.9999999999994,
+        "max": 215.0000000000034,
+        "range": 511.0000000000028,
+        "q1": -69.00000000000261,
+        "q3": 64.99999999999773,
+        "iqr": 134.00000000000034,
+        "skewness": 0.03360778125667327
+      },
+      "rocof_mhz_s": {
+        "n": 460768,
+        "mean": 0.0034919959719425147,
+        "median": 0.0,
+        "std": 3.1387110603672803,
+        "variance": 9.851507120471897,
+        "min": -67.00000000000017,
+        "max": 57.99999999999983,
+        "range": 125.0,
+        "q1": -1.0000000000047748,
+        "q3": 1.0000000000047748,
+        "iqr": 2.0000000000095497,
+        "skewness": 0.07482035993561664
+      }
+    },
+    "outliers": {
+      "deviation_mhz": {
+        "variable": "Frequency deviation (mHz)",
+        "method": "IQR rule, 1.5 x IQR beyond Q1 and Q3",
+        "lower_fence": -270.0000000000031,
+        "upper_fence": 265.99999999999824,
+        "flagged": 22,
+        "percent": 0.004774305555555556,
+        "n": 460800
+      },
+      "rocof_mhz_s": {
+        "variable": "Rate of change (mHz/s)",
+        "method": "IQR rule, 1.5 x IQR beyond Q1 and Q3",
+        "lower_fence": -4.000000000019099,
+        "upper_fence": 4.000000000019099,
+        "flagged": 63335,
+        "percent": 13.745529203416904,
+        "n": 460768
+      }
+    },
+    "windows": {
+      "one_minute_used": 7680,
+      "one_minute_dropped": 0,
+      "ten_minute_used": 768,
+      "ten_minute_dropped": 0
+    },
+    "groups": {
+      "Peak": {
+        "label": "Peak (16:00-20:00)",
+        "days": 16,
+        "deviation_mhz": {
+          "n": 230400,
+          "mean": 0.6398741319444353,
+          "median": 5.000000000002558,
+          "std": 80.3833309509836,
+          "variance": 6461.47989477536,
+          "min": -295.9999999999994,
+          "max": 215.0000000000034,
+          "range": 511.0000000000028,
+          "q1": -66.0000000000025,
+          "q3": 67.99999999999784,
+          "iqr": 134.00000000000034,
+          "skewness": -0.07607502703311625
+        },
+        "rocof_mhz_s": {
+          "n": 230384,
+          "mean": 0.0030818112368914546,
+          "median": 0.0,
+          "std": 3.159213736850672,
+          "variance": 9.980631435105987,
+          "min": -67.00000000000017,
+          "max": 57.99999999999983,
+          "range": 125.0,
+          "q1": -1.9999999999953388,
+          "q3": 1.9999999999953388,
+          "iqr": 3.9999999999906777,
+          "skewness": 0.010524705497799927
+        },
+        "mean_abs_rocof_mhz_s": 2.3040662546010204,
+        "volatility_1min": {
+          "n": 3840,
+          "mean": 9.621775622803021,
+          "median": 7.71710258002488,
+          "std": 6.467532944415134,
+          "variance": 41.82898238709509,
+          "min": 1.7953958693517162,
+          "max": 70.16067918681232,
+          "range": 68.3652833174606,
+          "q1": 5.535765822385673,
+          "q3": 11.703528930672801,
+          "iqr": 6.1677631082871285,
+          "skewness": 2.758946503459231
+        },
+        "outliers_deviation": 22,
+        "outliers_rocof": 33198
+      },
+      "Overnight": {
+        "label": "Overnight (01:00-05:00)",
+        "days": 16,
+        "deviation_mhz": {
+          "n": 230400,
+          "mean": -4.113164062499984,
+          "median": -14.000000000002899,
+          "std": 78.7617479080703,
+          "variance": 6203.412933534418,
+          "min": -167.0000000000016,
+          "max": 195.00000000000028,
+          "range": 362.0000000000019,
+          "q1": -73.0000000000004,
+          "q3": 60.99999999999994,
+          "iqr": 134.00000000000034,
+          "skewness": 0.14652185988834482
+        },
+        "rocof_mhz_s": {
+          "n": 230384,
+          "mean": 0.0039021807069935755,
+          "median": 0.0,
+          "std": 3.1180803759309805,
+          "variance": 9.722425230765884,
+          "min": -44.000000000004036,
+          "max": 36.999999999999034,
+          "range": 81.00000000000307,
+          "q1": -1.0000000000047748,
+          "q3": 1.0000000000047748,
+          "iqr": 2.0000000000095497,
+          "skewness": 0.14169492731753608
+        },
+        "mean_abs_rocof_mhz_s": 2.0765982012639634,
+        "volatility_1min": {
+          "n": 3840,
+          "mean": 6.2657764915958944,
+          "median": 4.7438033179381085,
+          "std": 5.224821033773536,
+          "variance": 27.298754834962367,
+          "min": 1.1026419224029682,
+          "max": 77.10960721871065,
+          "range": 76.00696529630768,
+          "q1": 3.323293453207115,
+          "q3": 7.099116196460082,
+          "iqr": 3.7758227432529674,
+          "skewness": 3.4760511842363777
+        },
+        "outliers_deviation": 0,
+        "outliers_rocof": 30137
+      }
+    },
+    "correlation": {
+      "overall": {
+        "n": 768,
+        "pearson": -0.020947573637381398,
+        "spearman": -0.004244334741100296,
+        "slope": -0.004503506390897184,
+        "intercept": 27.420380137028157,
+        "note": ""
+      },
+      "by_group": {
+        "Peak": {
+          "n": 384,
+          "pearson": -0.02190997754184854,
+          "spearman": -0.03022828998677563,
+          "slope": -0.0047127708596929364,
+          "intercept": 30.49649201323468,
+          "note": ""
+        },
+        "Overnight": {
+          "n": 384,
+          "pearson": -0.03391550796204302,
+          "spearman": 0.004929681936862093,
+          "slope": -0.0070148330399635505,
+          "intercept": 24.334072665219814,
+          "note": ""
+        }
+      }
+    },
+    "comparison": {
+      "groups": [
+        "Peak",
+        "Overnight"
+      ],
+      "mean_deviation_difference_mhz": 4.75303819444442,
+      "volatility_1min_mean_difference_mhz": 3.3559991312071267,
+      "volatility_1min_mean_ratio": 1.5356078589315199,
+      "std_ratio": 1.0205884593217254
+    },
+    "interpretation": {
+      "descriptive": "Across 460,800 cleaned seconds the frequency deviation from 50 Hz has a mean of -1.74 mHz and a median of -5.00 mHz, with a sample standard deviation of 79.61 mHz (variance 6338.1 mHz squared). The mean and median are close, so a typical second is well represented by the mean.",
+      "distribution": "The deviation spans 511.0 mHz (IQR 134.00 mHz). Skewness is +0.03, so the distribution is close to symmetric. Most seconds are concentrated near the centre while a few extreme seconds widen the range.",
+      "outliers": "The IQR rule flagged 22 deviation values (0.00%) and 63,335 rate-of-change values (13.75%). These are statistical flags only: they may reflect real operating events (for example a generation or demand change), measurement issues, or valid variation, and none were removed.",
+      "correlation": "Across 768 ten-minute windows, mean deviation and volatility have a negligible negative linear association (Pearson r = -0.021; Spearman rho = -0.004). This is an association, not proof of cause, and neighbouring windows are not independent.",
+      "groups": "Mean 1-minute volatility is 9.62 mHz for Peak (16:00-20:00) and 6.27 mHz for Overnight (01:00-05:00). Peak (16:00-20:00) is about 1.54 times as volatile as Overnight (01:00-05:00) within this 16-day sample. Differences describe this sample only and do not identify the cause."
+    }
+  },
+  "figures": [
+    {
+      "file": "fig1_deviation_histogram.png",
+      "title": "Figure 1. Distribution of frequency deviation",
+      "question": "How is the frequency deviation from 50 Hz distributed in each demand window?",
+      "units": "mHz (1 mHz = 0.001 Hz)",
+      "text": "The deviation spans 511.0 mHz (IQR 134.00 mHz). Skewness is +0.03, so the distribution is close to symmetric. Most seconds are concentrated near the centre while a few extreme seconds widen the range."
+    },
+    {
+      "file": "fig2_volatility_boxplot.png",
+      "title": "Figure 2. 1-minute volatility by group",
+      "question": "Is short-term volatility different between the peak and overnight windows?",
+      "units": "mHz (sample std of the 1-second deviations inside each minute)",
+      "text": "Mean 1-minute volatility is 9.62 mHz for Peak (16:00-20:00) and 6.27 mHz for Overnight (01:00-05:00). Peak (16:00-20:00) is about 1.54 times as volatile as Overnight (01:00-05:00) within this 16-day sample. Differences describe this sample only and do not identify the cause."
+    },
+    {
+      "file": "fig3_deviation_vs_volatility.png",
+      "title": "Figure 3. Mean deviation versus volatility",
+      "question": "Are windows with a lower or higher mean frequency also more volatile?",
+      "units": "mHz, 10-minute windows",
+      "text": "Across 768 ten-minute windows, mean deviation and volatility have a negligible negative linear association (Pearson r = -0.021; Spearman rho = -0.004). This is an association, not proof of cause, and neighbouring windows are not independent."
+    }
+  ],
+  "animations": [
+    {
+      "file": "anim1_cumulative_histogram.html",
+      "title": "Animation 1. Cumulative distribution, day by day",
+      "frame": "Each frame adds one more calendar day of one-second data. The histograms use a fixed x-axis (mHz) and fixed y-axis (probability density) so frames are comparable.",
+      "reveals": "How quickly the shape of each group's distribution settles as more days accumulate, and whether the two windows keep different spreads."
+    },
+    {
+      "file": "anim2_daily_traces.html",
+      "title": "Animation 2. Daily 1-minute traces",
+      "frame": "Each frame is one calendar day. The coloured line is that day's 1-minute mean deviation (mHz) inside the window; grey lines are earlier days. The y-axis is fixed for all frames.",
+      "reveals": "How individual days differ from each other and how wide the day-to-day band is in each window."
+    }
+  ],
+  "preview": [
+    {
+      "timestamp": "2026-01-05 01:00:00",
+      "group": "Overnight",
+      "frequency_hz": 49.936,
+      "deviation_mhz": -64.0,
+      "rocof_mhz_s": null
+    },
+    {
+      "timestamp": "2026-01-05 01:00:01",
+      "group": "Overnight",
+      "frequency_hz": 49.924,
+      "deviation_mhz": -76.0,
+      "rocof_mhz_s": -12.0
+    },
+    {
+      "timestamp": "2026-01-05 01:00:02",
+      "group": "Overnight",
+      "frequency_hz": 49.923,
+      "deviation_mhz": -77.0,
+      "rocof_mhz_s": -1.0
+    },
+    {
+      "timestamp": "2026-01-05 01:00:03",
+      "group": "Overnight",
+      "frequency_hz": 49.915,
+      "deviation_mhz": -85.0,
+      "rocof_mhz_s": -8.0
+    },
+    {
+      "timestamp": "2026-01-05 01:00:04",
+      "group": "Overnight",
+      "frequency_hz": 49.912,
+      "deviation_mhz": -88.0,
+      "rocof_mhz_s": -3.0
+    },
+    {
+      "timestamp": "2026-01-05 01:00:05",
+      "group": "Overnight",
+      "frequency_hz": 49.922,
+      "deviation_mhz": -78.0,
+      "rocof_mhz_s": 10.0
+    },
+    {
+      "timestamp": "2026-01-05 01:00:06",
+      "group": "Overnight",
+      "frequency_hz": 49.918,
+      "deviation_mhz": -82.0,
+      "rocof_mhz_s": -4.0
+    },
+    {
+      "timestamp": "2026-01-05 01:00:07",
+      "group": "Overnight",
+      "frequency_hz": 49.923,
+      "deviation_mhz": -77.0,
+      "rocof_mhz_s": 5.0
+    },
+    {
+      "timestamp": "2026-01-05 01:00:08",
+      "group": "Overnight",
+      "frequency_hz": 49.915,
+      "deviation_mhz": -85.0,
+      "rocof_mhz_s": -8.0
+    },
+    {
+      "timestamp": "2026-01-05 01:00:09",
+      "group": "Overnight",
+      "frequency_hz": 49.924,
+      "deviation_mhz": -76.0,
+      "rocof_mhz_s": 9.0
+    }
+  ],
+  "timings": {
+    "1_load": 1.856,
+    "2_standardize": 2.752,
+    "3_filter": 0.51,
+    "4_clean": 0.205,
+    "5_analyze": 0.711,
+    "6_visualize": 9.411,
+    "total_s": 17.491,
+    "7_present": "rendered by the Flask views",
+    "8_export": "included in total"
+  },
+  "environment": {
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2"
+  },
+  "conventions": {
+    "variance_std": "Sample statistics (ddof = 1); variance has squared units (mHz squared).",
+    "skewness": "Fisher-Pearson moment coefficient g1 = m3 / m2^1.5.",
+    "correlation": "Pearson r (linear) and Spearman rho (rank), on 10-minute windows.",
+    "rocof": "Rate of change = (f[t] - f[t-1]) in mHz per second, only between consecutive seconds.",
+    "volatility": "Sample standard deviation of the one-second deviations within each window.",
+    "outliers": "IQR rule, 1.5 x IQR beyond Q1 / Q3; flagged only, not removed."
+  }
+}

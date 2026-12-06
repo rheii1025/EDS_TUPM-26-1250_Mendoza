@@ -1,0 +1,8 @@
+stage,rows
+Rows read from file,2678400
+Valid timestamps,2678400
+After date filter (2026-01-05 to 2026-01-20),1382400
+After time-window filter (both groups),460800
+After removing missing values,460800
+After removing duplicate timestamps,460800
+Final analysed rows (after removing invalid readings),460800

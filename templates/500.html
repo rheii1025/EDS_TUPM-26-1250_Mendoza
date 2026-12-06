@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Server Error{% endblock %}
+{% block content %}
+<h2>Something went wrong</h2>
+<p>The application hit an unexpected problem. Details were written to the terminal. Please go back and try again.</p>
+<p><a class="btn" href="{{ url_for('home') }}">Back to Home</a></p>
+{% endblock %}

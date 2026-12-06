@@ -1,0 +1,12 @@
+{% macro field(f, placeholder="") %}
+<div class="field">
+    {{ f.label }}
+    {{ f(class_="input-field" ~ (" has-error" if f.errors else ""), placeholder=placeholder, autocomplete="off") }}
+    {% if f.description %}<small class="hint">{{ f.description }}</small>{% endif %}
+    {% for err in f.errors %}<small class="error">{{ err }}</small>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro num(x, fmt="%.2f") %}{% if x is none %}n/a{% else %}{{ fmt|format(x) }}{% endif %}{% endmacro %}
+
+{% macro csrf_input() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}

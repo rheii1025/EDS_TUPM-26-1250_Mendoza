@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import num, csrf_input with context %}
+{% block title %}Research Dashboard{% endblock %}
+
+{% macro stats_table(stats, var, title, unit, unit_sq) %}
+<div class="table-section">
+    <h3>{{ title }}</h3>
+    <div class="table-wrap"><table>
+        <thead>
+            <tr>
+                <th>Group</th>
+                <th class="num">n</th>
+                <th class="num">Mean ({{ unit }})</th>
+                <th class="num">Median ({{ unit }})</th>
+                <th class="num">Std, sample ({{ unit }})</th>
+                <th class="num">Variance ({{ unit_sq|safe }})</th>
+                <th class="num">Skewness</th>
+                <th class="num">Range ({{ unit }})</th>
+                <th class="num">IQR ({{ unit }})</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for name, grp in stats.groups.items() %}
+        {% set d = grp[var] %}
+        <tr>
+            <td><strong>{{ grp.label }}</strong></td>
+            <td class="num">{{ "{:,}".format(d.n) }}</td>
+            <td class="num">{{ num(d.mean, "%+.2f") }}</td>
+            <td class="num">{{ num(d.median, "%+.2f") }}</td>
+            <td class="num">{{ num(d.std) }}</td>
+            <td class="num">{{ num(d.variance, "%.1f") }}</td>
+            <td class="num">{{ num(d.skewness, "%+.3f") }}</td>
+            <td class="num">{{ num(d.range, "%.1f") }}</td>
+            <td class="num">{{ num(d.iqr) }}</td>
+        </tr>
+        {% endfor %}
+        {% if stats.overall[var] is defined %}
+        {% set d = stats.overall[var] %}
+        <tr class="row-highlight">
+            <td><strong>All data</strong></td>
+            <td class="num">{{ "{:,}".format(d.n) }}</td>
+            <td class="num">{{ num(d.mean, "%+.2f") }}</td>
+            <td class="num">{{ num(d.median, "%+.2f") }}</td>
+            <td class="num">{{ num(d.std) }}</td>
+            <td class="num">{{ num(d.variance, "%.1f") }}</td>
+            <td class="num">{{ num(d.skewness, "%+.3f") }}</td>
+            <td class="num">{{ num(d.range, "%.1f") }}</td>
+            <td class="num">{{ num(d.iqr) }}</td>
+        </tr>
+        {% endif %}
+        </tbody>
+    </table></div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h2 style="margin:0;">Research Dashboard</h2>
+        <p class="note" style="margin:2px 0 0;">Automated frequency deviation, volatility, and statistical pipeline</p>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('run_analysis') }}" class="card action-bar" id="analysis-form">
+    {{ csrf_input() }}
+    <button type="submit" class="btn" id="run-btn">
+        <span class="spinner" id="run-spinner" style="display:none;"></span>
+        <span id="run-label">Run Analysis</span>
+    </button>
+    <span class="note">Reads <code>data/raw/{{ C.DATASET_FILENAME }}</code>, runs all pipeline stages and regenerates every table, graph and animation.</span>
+</form>
+
+{% if not summary %}
+<div class="card empty-state">
+    <h3>No results yet</h3>
+    <p>Place the dataset file in <code>data/raw/</code> (see README) and press <strong>Run Analysis</strong>.</p>
+</div>
+{% else %}
+{% set st = summary.stats %}
+
+<div class="card research-banner">
+    <span class="eyebrow">Research Objective</span>
+    <h3>{{ summary.meta.title }}</h3>
+    <p class="rq-text">{{ summary.meta.research_question }}</p>
+</div>
+
+<div class="grid">
+    <div class="stat">
+        <div class="k">Topic ID</div>
+        <div class="v">{{ summary.meta.topic_id }}</div>
+        <div class="s">{{ C.TOPIC_NAME }}</div>
+    </div>
+    <div class="stat">
+        <div class="k">Dataset source</div>
+        <div class="v" style="font-size:16px">{{ summary.meta.dataset_source }}</div>
+        <div class="s">{{ summary.meta.dataset_file }} &middot; {{ summary.meta.dataset_license }}</div>
+    </div>
+    <div class="stat">
+        <div class="k">Selected subset</div>
+        <div class="v">{{ summary.filter.n_days }} days</div>
+        <div class="s">{{ summary.filter.start }} to {{ summary.filter.end }} (GMT)</div>
+    </div>
+    <div class="stat">
+        <div class="k">Observations analysed</div>
+        <div class="v">{{ "{:,}".format(summary.cleaning.rows_out) }}</div>
+        <div class="s">1-second readings after cleaning</div>
+    </div>
+    <div class="stat">
+        <div class="k">Missing removed</div>
+        <div class="v">{{ "{:,}".format(summary.cleaning.missing_removed) }}</div>
+        <div class="s">+ {{ summary.conversion.frequency_conversion_failures }} failed conversions</div>
+    </div>
+    <div class="stat">
+        <div class="k">Duplicates / invalid</div>
+        <div class="v">{{ summary.cleaning.duplicates_removed }} / {{ summary.cleaning.invalid_removed }}</div>
+        <div class="s">outside {{ summary.cleaning.valid_range_hz[0] }}–{{ summary.cleaning.valid_range_hz[1] }} Hz</div>
+    </div>
+    <div class="stat accent-amber">
+        <div class="k">Processing time</div>
+        <div class="v">{{ "%.1f"|format(summary.timings.total_s) }} s</div>
+        <div class="s">generated {{ summary.meta.generated_at_utc }} UTC</div>
+    </div>
+</div>
+
+<div class="sub-banner">
+    <span>Cleaned-data preview, row counts at every stage, and cleaning rules:</span>
+    <a href="{{ url_for('dataset') }}">View Dataset &amp; Analysis &rarr;</a>
+</div>
+
+<h2>Statistical Results</h2>
+<div class="card">
+    {{ stats_table(st, "deviation_mhz", "Descriptive statistics and distribution: frequency deviation from 50 Hz", "mHz", "mHz&sup2;") }}
+    <div class="insight-box">
+        <p>{{ st.interpretation.descriptive }}</p>
+        <p>{{ st.interpretation.distribution }}</p>
+    </div>
+
+    {{ stats_table(st, "rocof_mhz_s", "Descriptive statistics: rate of change of frequency (between consecutive seconds)", "mHz/s", "(mHz/s)&sup2;") }}
+
+    {{ stats_table(st, "volatility_1min", "1-minute volatility (sample std of the one-second deviations in each minute)", "mHz", "mHz&sup2;") }}
+    <p class="note">{{ st.windows.one_minute_used }} one-minute windows used ({{ st.windows.one_minute_dropped }} dropped for too few valid seconds).</p>
+    <div class="insight-box">
+        <p>{{ st.interpretation.groups }}</p>
+    </div>
+</div>
+
+<div class="cols">
+    <div class="card">
+        <h3>Outlier Assessment (IQR Rule)</h3>
+        <div class="table-wrap"><table>
+            <thead>
+                <tr><th>Variable</th><th class="num">Lower fence</th><th class="num">Upper fence</th><th class="num">Flagged</th><th class="num">%</th></tr>
+            </thead>
+            <tbody>
+            {% for key, o in st.outliers.items() %}
+            <tr>
+                <td><strong>{{ o.variable }}</strong></td>
+                <td class="num">{{ num(o.lower_fence) }}</td>
+                <td class="num">{{ num(o.upper_fence) }}</td>
+                <td class="num">{{ "{:,}".format(o.flagged) }}</td>
+                <td class="num">{{ num(o.percent) }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        <p class="note">{{ st.outliers.deviation_mhz.method }}. Flagged values are kept.</p>
+        <div class="insight-box"><p>{{ st.interpretation.outliers }}</p></div>
+    </div>
+
+    <div class="card">
+        <h3>Correlation (10-Minute Windows)</h3>
+        <div class="table-wrap"><table>
+            <thead>
+                <tr><th>Scope</th><th class="num">Windows</th><th class="num">Pearson r</th><th class="num">Spearman &rho;</th></tr>
+            </thead>
+            <tbody>
+            <tr class="row-highlight">
+                <td><strong>All</strong></td>
+                <td class="num">{{ st.correlation.overall.n }}</td>
+                <td class="num">{{ num(st.correlation.overall.pearson, "%+.3f") }}</td>
+                <td class="num">{{ num(st.correlation.overall.spearman, "%+.3f") }}</td>
+            </tr>
+            {% for name, c in st.correlation.by_group.items() %}
+            <tr>
+                <td>{{ st.groups[name].label }}</td>
+                <td class="num">{{ c.n }}</td>
+                <td class="num">{{ num(c.pearson, "%+.3f") }}</td>
+                <td class="num">{{ num(c.spearman, "%+.3f") }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        <p class="note">Variables: mean deviation (mHz) vs. volatility (mHz) per 10-min window. Pearson = linear; Spearman = rank-based.</p>
+        <div class="insight-box"><p>{{ st.interpretation.correlation }}</p></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Group Comparison</h3>
+    <div class="table-wrap"><table>
+        <thead>
+            <tr>
+                <th>Group</th>
+                <th class="num">Days</th>
+                <th class="num">Seconds (n)</th>
+                <th class="num">Mean dev (mHz)</th>
+                <th class="num">Std (mHz)</th>
+                <th class="num">Mean 1-min vol (mHz)</th>
+                <th class="num">Mean |RoCoF| (mHz/s)</th>
+                <th class="num">Outliers (dev)</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for name, grp in st.groups.items() %}
+        <tr>
+            <td><strong>{{ grp.label }}</strong></td>
+            <td class="num">{{ grp.days }}</td>
+            <td class="num">{{ "{:,}".format(grp.deviation_mhz.n) }}</td>
+            <td class="num">{{ num(grp.deviation_mhz.mean, "%+.2f") }}</td>
+            <td class="num">{{ num(grp.deviation_mhz.std) }}</td>
+            <td class="num">{{ num(grp.volatility_1min.mean) }}</td>
+            <td class="num">{{ num(grp.mean_abs_rocof_mhz_s, "%.3f") }}</td>
+            <td class="num">{{ "{:,}".format(grp.outliers_deviation) }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% if st.comparison %}
+    <div class="insight-box" style="margin-top:12px;">
+        <p><strong>Delta ({{ st.groups[st.comparison.groups[0]].label }} &minus; {{ st.groups[st.comparison.groups[1]].label }}):</strong>
+        mean deviation {{ num(st.comparison.mean_deviation_difference_mhz, "%+.2f") }} mHz;
+        mean 1-minute volatility {{ num(st.comparison.volatility_1min_mean_difference_mhz, "%+.2f") }} mHz
+        (ratio {{ num(st.comparison.volatility_1min_mean_ratio) }}).</p>
+    </div>
+    {% endif %}
+</div>
+
+<h2>Static Graphs</h2>
+{% for f in summary.figures %}
+<div class="card fig">
+    <div class="fig-header">
+        <div>
+            <h3>{{ f.title }}</h3>
+            <p class="q">{{ f.question }}</p>
+        </div>
+        <a class="btn secondary sm" href="{{ url_for('serve_output', kind='static', filename=f.file, download=1) }}">Download PNG</a>
+    </div>
+    <img src="{{ url_for('serve_output', kind='static', filename=f.file) }}" alt="{{ f.title }}">
+    <div class="fig-meta">
+        <span class="unit-tag">Units: {{ f.units }}</span>
+    </div>
+    <p>{{ f.text }}</p>
+</div>
+{% endfor %}
+
+<h2>Data Animations</h2>
+{% for a in summary.animations %}
+<div class="card fig">
+    <div class="fig-header">
+        <div>
+            <h3>{{ a.title }}</h3>
+            <p class="note" style="margin:0;">Use Play and Pause controls directly beneath the plot.</p>
+        </div>
+        <a class="btn secondary sm" href="{{ url_for('serve_output', kind='animations', filename=a.file, download=1) }}">Download HTML</a>
+    </div>
+    <iframe class="anim" src="{{ url_for('serve_output', kind='animations', filename=a.file) }}" title="{{ a.title }}"></iframe>
+    <div class="insight-box" style="margin-top:12px;">
+        <p><strong>Frame:</strong> {{ a.frame }}</p>
+        <p><strong>What it reveals:</strong> {{ a.reveals }}</p>
+    </div>
+</div>
+{% endfor %}
+
+<div class="card">
+    <h3>Export Data &amp; Tables</h3>
+    <div class="download-grid">
+        <a class="dl-item" href="{{ url_for('serve_output', kind='cleaned', filename='cleaned_subset.csv', download=1) }}">
+            <span class="dl-ext">CSV</span><span>Cleaned subset</span>
+        </a>
+        <a class="dl-item" href="{{ url_for('serve_output', kind='tables', filename='group_statistics.csv', download=1) }}">
+            <span class="dl-ext">CSV</span><span>Group statistics</span>
+        </a>
+        <a class="dl-item" href="{{ url_for('serve_output', kind='tables', filename='cleaning_summary.csv', download=1) }}">
+            <span class="dl-ext">CSV</span><span>Cleaning summary</span>
+        </a>
+        <a class="dl-item" href="{{ url_for('serve_output', kind='tables', filename='correlation.csv', download=1) }}">
+            <span class="dl-ext">CSV</span><span>Correlation</span>
+        </a>
+        <a class="dl-item" href="{{ url_for('serve_output', kind='tables', filename='summary.json', download=1) }}">
+            <span class="dl-ext json">JSON</span><span>All results</span>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<script>
+document.getElementById('analysis-form')?.addEventListener('submit', function() {
+    const btn = document.getElementById('run-btn');
+    const spinner = document.getElementById('run-spinner');
+    const label = document.getElementById('run-label');
+    btn.disabled = true;
+    spinner.style.display = 'inline-block';
+    label.textContent = 'Running Pipeline...';
+});
+</script>
+{% endblock %}
