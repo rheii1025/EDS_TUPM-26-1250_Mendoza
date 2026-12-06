@@ -8,7 +8,7 @@
     "dataset_license": "NESO Open Data Licence",
     "dataset_file_bytes": 74693958,
     "filter_id": "4383e125ce",
-    "generated_at_utc": "2026-12-06 12:41:33",
+    "generated_at_utc": "2026-12-06 14:53:32",
     "research_question": "Does short-term grid frequency volatility differ between the evening peak-demand window and the overnight low-demand window, and how are mean frequency deviation and volatility related?"
   },
   "filter": {
@@ -413,13 +413,13 @@
     }
   ],
   "timings": {
-    "1_load": 1.856,
-    "2_standardize": 2.752,
-    "3_filter": 0.51,
-    "4_clean": 0.205,
-    "5_analyze": 0.711,
-    "6_visualize": 9.411,
-    "total_s": 17.491,
+    "1_load": 1.264,
+    "2_standardize": 2.216,
+    "3_filter": 0.331,
+    "4_clean": 0.136,
+    "5_analyze": 0.43,
+    "6_visualize": 10.951,
+    "total_s": 17.268,
     "7_present": "rendered by the Flask views",
     "8_export": "included in total"
   },
